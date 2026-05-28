@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VG Auto Service - Заказ Наряд</title>
+<style>
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#111;
+color:white;
+padding:20px;
+}
+.container{
+max-width:700px;
+margin:auto;
+background:#1c1c1c;
+padding:20px;
+border-radius:20px;
+}
+h1{
+text-align:center;
+color:#00d26a;
+}
+input, textarea, button{
+width:100%;
+padding:12px;
+margin-top:10px;
+border:none;
+border-radius:10px;
+box-sizing:border-box;
+font-size:16px;
+}
+textarea{
+min-height:100px;
+}
+button{
+background:#00d26a;
+color:white;
+font-weight:bold;
+cursor:pointer;
+}
+.order{
+background:#2a2a2a;
+margin-top:15px;
+padding:15px;
+border-radius:15px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>VG Auto Service</h1>
+
+<input id="client" placeholder="Имя владельца">
+<input id="phone" placeholder="Телефон">
+<input id="car" placeholder="Марка и модель">
+<input id="number" placeholder="Гос номер">
+<input id="vin" placeholder="VIN код">
+
+<textarea id="work" placeholder="Необходимые работы"></textarea>
+
+<button onclick="saveOrder()">Сохранить заказ</button>
+
+<div id="orders"></div>
+</div>
+
+<script>
+function saveOrder(){
+
+const client=document.getElementById('client').value;
+const phone=document.getElementById('phone').value;
+const car=document.getElementById('car').value;
+const number=document.getElementById('number').value;
+const vin=document.getElementById('vin').value;
+const work=document.getElementById('work').value;
+
+const orders=JSON.parse(localStorage.getItem('vg_orders') || '[]');
+
+orders.push({
+client,
+phone,
+car,
+number,
+vin,
+work,
+date:new Date().toLocaleString()
+});
+
+localStorage.setItem('vg_orders', JSON.stringify(orders));
+
+loadOrders();
+
+alert('Заказ наряд сохранен');
+}
+
+function loadOrders(){
+
+const ordersDiv=document.getElementById('orders');
+const orders=JSON.parse(localStorage.getItem('vg_orders') || '[]');
+
+ordersDiv.innerHTML='';
+
+orders.reverse().forEach(order=>{
+
+const div=document.createElement('div');
+div.className='order';
+
+div.innerHTML=`
+<b>${order.client}</b><br><br>
+Телефон: ${order.phone}<br>
+Авто: ${order.car}<br>
+Гос номер: ${order.number}<br>
+VIN: ${order.vin}<br><br>
+Работы:<br>${order.work}<br><br>
+<small>${order.date}</small>
+`;
+
+ordersDiv.appendChild(div);
+});
+}
+
+loadOrders();
+</script>
+
+</body>
+</html>
